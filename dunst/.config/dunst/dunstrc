@@ -57,9 +57,10 @@
     sticky_history = yes
     history_length = 30
 
-    # souris : gauche = fermer, milieu = action, droit = tout fermer
-    mouse_left_click = close_current
-    mouse_middle_click = do_action, close_current
+    # souris : gauche = action (s'il y en a une, ex. notif Claude → sa fenêtre) puis fermer,
+    #          milieu = fermer, droit = tout fermer
+    mouse_left_click = do_action, close_current
+    mouse_middle_click = close_current
     mouse_right_click = close_all
 
     browser = /usr/bin/xdg-open

@@ -51,7 +51,7 @@ APT_PACKAGES=(
   alacritty neofetch fontconfig
   cmake pkg-config libfreetype-dev libfontconfig1-dev libxcb-xfixes0-dev libxkbcommon-dev
   # outils CLI référencés par la config (fzf, bat, fd, eza, tree, ripgrep)
-  fzf bat fd-find tree eza ripgrep
+  fzf bat fd-find tree eza ripgrep jq
   # runtime nvim : python3 (ranger, LSP), node/npm (copilot + serveurs LSP Mason)
   python3 python3-pip python3-venv nodejs npm
 )
