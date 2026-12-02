@@ -15,9 +15,9 @@
 (defvar show_sources false)
 
 (defwindow media
-  ;; ancre en haut à droite : x négatif = vers la gauche (≈ sous l'icône de son)
   :monitor 0
-  :geometry (geometry :x "-200px" :y "38px" :width "400px" :anchor "top right")
+  ;; position calculée au clic (sous le pointeur, sur l'écran cliqué) : scripts/popup.py
+  :geometry (geometry :x "0px" :y "38px" :width "400px" :anchor "top right")
   :stacking "fg"
   :wm-ignore true
   (box :class "media" :orientation "v" :space-evenly false :spacing 14
@@ -107,11 +107,13 @@
   "python3 -u ~/.config/eww/scripts/cpu.py")
 
 (defwindow cpu
-  ;; ancre en haut à droite, x négatif = vers la gauche (≈ sous la stat CPU du tiroir)
+  ;; position calculée au clic (sous le pointeur, sur l'écran cliqué) : scripts/popup.py
   :monitor 0
-  :geometry (geometry :x "-420px" :y "38px" :anchor "top right")
+  :geometry (geometry :x "0px" :y "38px" :anchor "top right")
   :stacking "fg"
   :wm-ignore true
+  ;; clic n'importe où dans le popup : le referme
+  (eventbox :onclick "eww close cpu" :cursor "pointer"
   (box :class "cpu" :orientation "v" :space-evenly false :spacing 12
     (box :class "cpu-head" :space-evenly false :spacing 10
       (label :class "cpu-icon" :text "")
@@ -126,4 +128,4 @@
               (label :class "core-id" :xalign 1 :text "${core.id}")
               (progress :class {core.pct >= 85 ? "core-bar high" : core.pct >= 60 ? "core-bar mid" : "core-bar"}
                         :hexpand true :valign "center" :value {core.pct})
-              (label :class "core-pct" :xalign 1 :text "${core.pct}%"))))))))
+              (label :class "core-pct" :xalign 1 :text "${core.pct}%")))))))))
