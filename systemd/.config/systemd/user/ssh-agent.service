@@ -1,0 +1,16 @@
+# Agent SSH permanent : démarre avec la session utilisateur, socket fixe
+# ($XDG_RUNTIME_DIR/ssh-agent.socket, exportée par zsh dans .env_var).
+# Avec « AddKeysToAgent yes » dans ~/.ssh/config, la passphrase n'est demandée
+# qu'une fois par démarrage (premier ssh / git push), puis gardée en mémoire.
+[Unit]
+Description=Agent SSH (utilisateur)
+Documentation=man:ssh-agent(1)
+
+[Service]
+Type=simple
+Environment=SSH_AUTH_SOCK=%t/ssh-agent.socket
+ExecStartPre=/bin/rm -f %t/ssh-agent.socket
+ExecStart=/usr/bin/ssh-agent -D -a $SSH_AUTH_SOCK
+
+[Install]
+WantedBy=default.target

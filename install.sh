@@ -335,7 +335,7 @@ init_submodules() {
 # une arbo $HOME), les notes à la racine, et 'chrome' (Firefox, géré à part par
 # deploy_firefox car le nom de profil est aléatoire → pas stowable).
 STOW_PACKAGES=(
-  alacritty autostart btop dunst eww fastfetch flameshot gtk i3 i3status neofetch nvim polybar picom ranger rofi script spicetify theme vim xdg zsh
+  alacritty autostart btop dunst eww fastfetch flameshot gtk i3 i3status neofetch nvim polybar picom ranger rofi script spicetify systemd theme vim xdg zsh
 )
 
 run_stow() {
@@ -438,6 +438,22 @@ setup_spicetify() {
   "$spicetify" backup apply || warn "spicetify : 'spicetify backup apply' a échoué — relance-le à la main."
 }
 
+# ── agent SSH permanent ──────────────────────────────────────────────────────
+# Service systemd utilisateur (paquet stow 'systemd') + AddKeysToAgent : la
+# passphrase de la clé n'est demandée qu'une fois par démarrage.
+setup_ssh_agent() {
+  systemctl --user daemon-reload 2>/dev/null || { warn "systemd --user indisponible — agent SSH non activé."; return; }
+  systemctl --user enable --now ssh-agent.service \
+    || warn "Échec activation de ssh-agent.service."
+  mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
+  touch "$HOME/.ssh/config" && chmod 600 "$HOME/.ssh/config"
+  if ! grep -qi '^[[:space:]]*AddKeysToAgent' "$HOME/.ssh/config"; then
+    log "AddKeysToAgent yes → ~/.ssh/config"
+    { printf 'Host *\n    AddKeysToAgent yes\n\n'; cat "$HOME/.ssh/config"; } > "$HOME/.ssh/config.new" \
+      && mv "$HOME/.ssh/config.new" "$HOME/.ssh/config" && chmod 600 "$HOME/.ssh/config"
+  fi
+}
+
 # ── wallpaper : rien à stow, on rappelle juste où il est ─────────────────────
 notice_wallpaper() {
   log "Fond d'écran disponible : $DOTFILES/wallpaper/foret.jpg"
@@ -463,6 +479,7 @@ install_zsh_stack
 install_nvim_toolchain
 setup_zsh_env
 run_stow
+setup_ssh_agent
 setup_gtk_dark
 setup_spicetify
 deploy_firefox
