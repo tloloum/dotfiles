@@ -32,3 +32,13 @@ droidcam() {
     (command droidcam &>/dev/null &)
   fi
 }
+
+# sninja / smake → compile dans un cgroup limité en RAM : si la compilation
+# dépasse la limite, le noyau tue un compilateur au lieu de figer tout le PC.
+# Limite par défaut 22G, modifiable : MEMMAX=16G sninja -j 6
+_memcapped() {
+  systemd-run --user --scope --quiet --collect \
+    -p MemoryMax="${MEMMAX:-22G}" -p MemorySwapMax=0 "$@"
+}
+sninja() { _memcapped ninja "$@"; }
+smake()  { _memcapped make "$@"; }
