@@ -146,6 +146,8 @@ install_fonts() {
   _install_font_zip subframe7536/maple-font 'MapleMono-?NF\.zip' MapleMono
   # MesloLGS NF : police recommandée par powerlevel10k (icônes du prompt).
   _install_font_zip ryanoasis/nerd-fonts 'Meslo\.zip' Meslo
+  # CaskaydiaCove NF : police de polybar, rofi, dunst et eww (icônes de la barre).
+  _install_font_zip ryanoasis/nerd-fonts 'CascadiaCode\.zip' CaskaydiaCove
 
   log "Rafraîchissement du cache de polices…"
   fc-cache -f >/dev/null 2>&1 || true

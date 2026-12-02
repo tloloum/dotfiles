@@ -69,6 +69,9 @@ tiling_drag modifier titlebar
 # start a terminal
 bindsym $mod+Return exec alacritty
 
+# start the file manager
+bindsym $mod+e exec --no-startup-id nemo
+
 # kill focused window
 bindsym $mod+q kill
 
@@ -226,3 +229,11 @@ for_window [class="^update-float$"] floating enable, resize set 900 560, move po
 
 # Barre : polybar (config dans ~/.config/polybar, relancée à chaque restart d'i3 : $mod+Shift+r)
 exec_always --no-startup-id ~/.config/polybar/launch.sh
+
+# Tablette Wacom : mapper sur l'écran sous la souris
+bindsym $mod+Shift+w exec --no-startup-id ~/.local/bin/wacom-map-here
+exec --no-startup-id ~/.local/bin/wacom-map-here
+
+# Écrans : HDMI-0 à gauche de DP-4, pas d'économiseur ni de mise en veille (DPMS)
+exec --no-startup-id xrandr --output HDMI-0 --left-of DP-4
+exec --no-startup-id xset s off -dpms

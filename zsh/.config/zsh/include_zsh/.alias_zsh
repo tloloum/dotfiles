@@ -18,3 +18,17 @@ PV62_DIR="$HOME/dev/bin_paraview/ParaView-6.2.0-RC2-MPI-Linux-Python3.12-x86_64"
 alias pvcat="env -u PYTHONPATH -u LD_LIBRARY_PATH -u PV_PLUGIN_PATH CATALYST_IMPLEMENTATION_PATHS=$PV62_DIR/lib/catalyst CATALYST_IMPLEMENTATION_NAME=paraview $PV62_DIR/bin/pvpython"
 alias pvbatchcat="env -u PYTHONPATH -u LD_LIBRARY_PATH -u PV_PLUGIN_PATH CATALYST_IMPLEMENTATION_PATHS=$PV62_DIR/lib/catalyst CATALYST_IMPLEMENTATION_NAME=paraview $PV62_DIR/bin/pvbatch"
 alias paracat="env -u PYTHONPATH -u LD_LIBRARY_PATH -u PV_PLUGIN_PATH $PV62_DIR/bin/paraview"
+
+# droidcam            → charge la webcam virtuelle si besoin puis ouvre l'interface graphique
+# droidcam <ip> [port] → connexion directe en Wi-Fi (port 4747 par défaut)
+# droidcam adb         → connexion directe en USB
+droidcam() {
+  if ! lsmod | grep -q '^v4l2loopback '; then
+    sudo modprobe v4l2loopback exclusive_caps=1 card_label="DroidCam" video_nr=0 || return 1
+  fi
+  if (( $# )); then
+    command droidcam-cli "$1" "${2:-4747}"
+  else
+    (command droidcam &>/dev/null &)
+  fi
+}

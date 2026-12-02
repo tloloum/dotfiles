@@ -15,10 +15,15 @@ for d in /sys/class/hwmon/hwmon*; do
   fi
 done
 
+# PC sans batterie (fixe) → barre sans le module batterie ni son séparateur
+# (BAT* uniquement : les batteries de périphériques, souris hidpp…, ne comptent pas)
+bar=main
+compgen -G "/sys/class/power_supply/BAT*" >/dev/null || bar=main-nobat
+
 # Une barre par écran connecté
 log="${XDG_RUNTIME_DIR:-/tmp}/polybar.log"
 : >"$log"
 for m in $(polybar --list-monitors | cut -d: -f1); do
-  MONITOR=$m polybar --reload main >>"$log" 2>&1 &
+  MONITOR=$m polybar --reload "$bar" >>"$log" 2>&1 &
 done
 disown -a
