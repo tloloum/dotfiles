@@ -17,8 +17,12 @@ return {
 				"markdown_inline",
 				"vim",
 				"python",
-				"latex",
 			},
+			-- latex : le parser doit être généré depuis grammar.js, et cette version de
+			-- nvim-treesitter appelle « tree-sitter generate --no-bindings », option
+			-- retirée des CLI tree-sitter récents (≥ 0.25) → erreur à chaque lancement.
+			-- Le LaTeX garde la coloration syntaxique classique de vim.
+			ignore_install = { "latex" },
 			auto_install = true,
 			highlight = { enable = true },
 		})
