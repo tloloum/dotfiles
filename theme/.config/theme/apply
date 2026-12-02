@@ -13,6 +13,7 @@ Fichiers générés (inclus par la config de chaque outil, ne pas les éditer) :
   btop/.config/btop/themes/noir.theme           color_theme de btop.conf
   fastfetch/.config/fastfetch/config.jsonc      config complète de fastfetch
   theme/.config/theme/colors.sh                 pour les scripts shell
+  qt/.local/share/qt5ct/colors/noir.conf        palette Qt (qt5ct, ParaView…)
 Les scripts Python lisent directement colors.json (voir palette.py).
 """
 import json
@@ -187,6 +188,53 @@ write("fastfetch/.config/fastfetch/config.jsonc", f"""// {HEADER}
 
 write("theme/.config/theme/colors.sh", f"# {HEADER}\n" + "".join(
     f"THEME_{k.upper()}='{v}'\n" for k, v in c.items()))
+
+# ── thème Qt sombre (ParaView, CopyQ, Flameshot…) via qt5ct ───────────────────
+# Les applis Qt5 lisent qt5ct grâce à QT_QPA_PLATFORMTHEME=qt5ct (x11/.xprofile).
+# Ordre imposé par qt5ct (QPalette::ColorRole) : WindowText, Button, Light,
+# Midlight, Dark, Mid, Text, BrightText, ButtonText, Base, Window, Shadow,
+# Highlight, HighlightedText, Link, LinkVisited, AlternateBase, NoRole,
+# ToolTipBase, ToolTipText, PlaceholderText
+def qt_roles(text, dim_text):
+    return ", ".join([
+        text, c["surface"], c["surface_high"], c["surface_high"], c["bg"], c["border"],
+        text, c["accent"], text, c["surface_low"], c["surface"], "#000000",
+        c["fg_dim"], c["accent"], c["window_indicator"], c["fg_dim"], c["surface"], c["bg"],
+        c["surface_high"], c["fg"], dim_text,
+    ])
+
+
+write("qt/.local/share/qt5ct/colors/noir.conf", f"""# {HEADER}
+[ColorScheme]
+active_colors={qt_roles(c['fg'], c['fg_dim'])}
+inactive_colors={qt_roles(c['fg'], c['fg_dim'])}
+disabled_colors={qt_roles(c['fg_dim'], c['border'])}
+""")
+
+# qt5ct.conf hors dépôt : qt5ct veut un chemin absolu (dépend du $HOME de la machine)
+# et le réécrit si on ouvre son interface. Créé seulement s'il n'existe pas.
+# Taille de police des applis Qt (pt) ; taille des icônes : qt/.local/share/qt5ct/qss/compact.qss
+QT_FONT_SIZE = 9
+qt5ct_conf = os.path.expanduser("~/.config/qt5ct/qt5ct.conf")
+if not os.path.exists(qt5ct_conf):
+    os.makedirs(os.path.dirname(qt5ct_conf), exist_ok=True)
+    qt5ct_share = os.path.expanduser("~/.local/share/qt5ct")
+    with open(qt5ct_conf, "w") as f:
+        f.write(f"""[Appearance]
+color_scheme_path={qt5ct_share}/colors/noir.conf
+custom_palette=true
+style=Fusion
+icon_theme=Papirus-Dark
+standard_dialogs=default
+
+[Fonts]
+general="Noto Sans,{QT_FONT_SIZE},-1,5,50,0,0,0,0,0"
+fixed="Maple Mono NF,{QT_FONT_SIZE},-1,5,50,0,0,0,0,0"
+
+[Interface]
+stylesheets={qt5ct_share}/qss/compact.qss
+""")
+    print("  ", qt5ct_conf)
 
 
 def reload_all():

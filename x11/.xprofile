@@ -1,0 +1,6 @@
+# Lu par LightDM à l'ouverture de session : variables visibles par toutes les
+# applis graphiques (lancées depuis i3, rofi, polybar…), pas seulement les terminaux.
+
+# applis Qt5 (ParaView, CopyQ, Flameshot…) : thème sombre via qt5ct
+# (palette générée par ~/.config/theme/apply → ~/.local/share/qt5ct/colors/noir.conf)
+export QT_QPA_PLATFORMTHEME=qt5ct

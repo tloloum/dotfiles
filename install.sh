@@ -39,6 +39,8 @@ APT_PACKAGES=(
   # environnement graphique i3
   i3 i3status i3lock picom feh network-manager-gnome polybar pavucontrol
   rofi dunst flameshot btop fastfetch copyq libnotify-bin papirus-icon-theme python3-xlib policykit-1-gnome
+  # thème sombre des applis Qt5 (ParaView…) : voir x11/.xprofile et theme/apply
+  qt5ct
   # popup média de polybar : eww (compilé, voir install_eww) + lecteur/visualiseur
   playerctl cava libgtk-3-dev libdbusmenu-gtk3-dev libpango1.0-dev libgdk-pixbuf-2.0-dev
   pulseaudio-utils brightnessctl suckless-tools
@@ -335,7 +337,7 @@ init_submodules() {
 # une arbo $HOME), les notes à la racine, et 'chrome' (Firefox, géré à part par
 # deploy_firefox car le nom de profil est aléatoire → pas stowable).
 STOW_PACKAGES=(
-  alacritty autostart btop dunst eww fastfetch flameshot gtk i3 i3status neofetch nvim polybar picom ranger rofi script spicetify systemd theme vim xdg zsh
+  alacritty autostart btop dunst eww fastfetch flameshot gtk i3 i3status neofetch nvim polybar paraview picom qt ranger rofi script spicetify systemd theme vim x11 xdg zsh
 )
 
 run_stow() {
@@ -480,6 +482,7 @@ install_nvim_toolchain
 setup_zsh_env
 run_stow
 setup_ssh_agent
+"$HOME/.config/theme/apply" --no-reload >/dev/null || warn "theme/apply a échoué (palette Qt non générée)."
 setup_gtk_dark
 setup_spicetify
 deploy_firefox

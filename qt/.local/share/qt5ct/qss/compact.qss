@@ -1,0 +1,6 @@
+/* Feuille de style qt5ct (chargée via [Interface] stylesheets de qt5ct.conf) :
+   icônes plus petites dans les barres d'outils des applis Qt (ParaView…).
+   Fusion utilise 24 px par défaut. */
+QToolBar {
+    qproperty-iconSize: 16px 16px;
+}
