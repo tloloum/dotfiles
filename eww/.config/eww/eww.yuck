@@ -103,7 +103,7 @@
 ;; ── popup CPU : charge par cœur virtuel, façon htop (scripts/toggle-cpu.sh) ──
 ;; nb de cœurs et modèle lus sur la machine ; colonnes de 8 cœurs (8 → 1 col, 24 → 3)
 (deflisten cpu
-  :initial '{"total":0,"count":0,"model":"","columns":[]}'
+  :initial '{"total":0,"count":0,"model":"","columns":[],"procs":[]}'
   "python3 -u ~/.config/eww/scripts/cpu.py")
 
 (defwindow cpu
@@ -128,4 +128,52 @@
               (label :class "core-id" :xalign 1 :text "${core.id}")
               (progress :class {core.pct >= 85 ? "core-bar high" : core.pct >= 60 ? "core-bar mid" : "core-bar"}
                         :hexpand true :valign "center" :value {core.pct})
-              (label :class "core-pct" :xalign 1 :text "${core.pct}%")))))))))
+              (label :class "core-pct" :xalign 1 :text "${core.pct}%"))))))
+    ;; processus les plus gourmands (% du CPU total) — survol : ligne de commande complète
+    (proc-table :rows {cpu.procs} :rss false))))
+
+;; ── tableau de processus (popups CPU et RAM) ─────────────────────────────
+(defwidget proc-table [rows rss]
+  (box :class "procs" :orientation "v" :space-evenly false :spacing 3
+    (box :class "proc proc-head" :space-evenly false :spacing 10
+      (label :class "proc-pid" :xalign 1 :text "PID")
+      (label :class "proc-name" :xalign 0 :hexpand true :text "PROCESS")
+      (label :class "proc-rss" :xalign 1 :visible rss :text "MEM")
+      (label :class "proc-pct" :xalign 1 :text "%"))
+    (for p in rows
+      (box :class "proc" :space-evenly false :spacing 10 :tooltip {p.cmd}
+        (label :class "proc-pid" :xalign 1 :text {p.pid})
+        (label :class "proc-name" :xalign 0 :hexpand true :limit-width 28 :text {p.name})
+        (label :class "proc-rss" :xalign 1 :visible rss :text {p.rss ?: ""})
+        (label :class "proc-pct" :xalign 1 :text "${p.pct}%")))))
+
+;; ── popup RAM : utilisation, swap, processus les plus gourmands (scripts/toggle-mem.sh) ──
+(deflisten mem
+  :initial '{"used":"","total":"","pct":0,"swap_used":"","swap_total":"","swap_pct":0,"procs":[]}'
+  "python3 -u ~/.config/eww/scripts/mem.py")
+
+(defwindow mem
+  ;; position calculée au clic (sous le pointeur, sur l'écran cliqué) : scripts/popup.py
+  :monitor 0
+  :geometry (geometry :x "0px" :y "38px" :anchor "top right")
+  :stacking "fg"
+  :wm-ignore true
+  ;; clic n'importe où dans le popup : le referme
+  (eventbox :onclick "eww close mem" :cursor "pointer"
+    (box :class "cpu mem" :orientation "v" :space-evenly false :spacing 12
+      (box :class "cpu-head" :space-evenly false :spacing 10
+        (label :class "cpu-icon" :text "")
+        (label :class "cpu-total" :text "${mem.pct}%")
+        (label :class "cpu-model" :hexpand true :halign "end"
+               :text "${mem.used} / ${mem.total}"))
+      (box :class "core" :space-evenly false :spacing 10
+        (label :class "mem-label" :xalign 0 :text "RAM")
+        (progress :class {mem.pct >= 85 ? "core-bar high" : mem.pct >= 60 ? "core-bar mid" : "core-bar"}
+                  :hexpand true :valign "center" :value {mem.pct})
+        (label :class "core-pct" :xalign 1 :text "${mem.pct}%"))
+      (box :class "core" :space-evenly false :spacing 10 :visible {mem.swap_total != "0B"}
+        (label :class "mem-label" :xalign 0 :text "Swap")
+        (progress :class {mem.swap_pct >= 50 ? "core-bar high" : mem.swap_pct >= 20 ? "core-bar mid" : "core-bar"}
+                  :hexpand true :valign "center" :value {mem.swap_pct})
+        (label :class "core-pct" :xalign 1 :text "${mem.swap_used} / ${mem.swap_total}"))
+      (proc-table :rows {mem.procs} :rss true))))

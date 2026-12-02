@@ -101,3 +101,18 @@ scale slider {
 .core-bar progress { min-height: 6px; border-radius: 3px; background-color: $fg; }
 .core-bar.mid progress { background-color: $warn; }
 .core-bar.high progress { background-color: $alert; }
+
+// ── tableau de processus (popups CPU et RAM)
+.procs { border-top: 1px solid $bg-alt; padding-top: 10px; }
+.proc { font-family: "CaskaydiaCove Nerd Font Mono"; font-size: 11px; }
+.proc-head { color: $dim; font-size: 10px; }
+.proc-pid { color: $dim; min-width: 56px; }
+.proc-head .proc-pid { color: $dim; }
+.proc-rss { min-width: 48px; }
+.proc-pct { min-width: 44px; color: $accent; }
+.proc-head .proc-pct { color: $dim; }
+
+// ── popup RAM (reprend le style du popup CPU)
+.mem { min-width: 380px; }
+.mem-label { color: $dim; min-width: 34px; }
+.mem .core-pct { min-width: 90px; }
